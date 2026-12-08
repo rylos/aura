@@ -29,6 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * and drive the queue, and ask Aura to navigate.
  *
  *   GET  /state, POST /navigate, POST /control, POST /input
+ *   GET  /smart-playlists[?id=…] -> the playlists, or one's tracks
  *   POST /pair/request?name=<device> -> {"token":"…"} (after on-TV consent)
  *   GET  /health -> ok
  *
@@ -84,6 +85,9 @@ object MirrorServer {
     @Volatile private var queueIndex: Int = 0
 
     @Volatile private var player: com.hans.aura.ui.player.PlayerConnection? = null
+
+    /** Null until the app container has built the library behind it. */
+    @Volatile var smartPlaylists: SmartPlaylistFeed? = null
 
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -248,6 +252,17 @@ object MirrorServer {
                 val ok = handleInput(key)
                 AuraLog.i(AuraTag.MIRROR, "input $key ok=$ok")
                 call.respondMirror(mirrorStatus(ok))
+            }
+            MirrorEndpoint.SMART_PLAYLISTS -> {
+                val feed = smartPlaylists
+                val id = query["id"]
+                when {
+                    feed == null -> call.respondMirror(HttpStatusCode.ServiceUnavailable, """{"error":"not ready"}""")
+                    id == null -> call.respondMirror(HttpStatusCode.OK, feed.list().toString())
+                    else -> feed.tracks(id).let { (code, body) ->
+                        call.respondMirror(HttpStatusCode.fromValue(code), body)
+                    }
+                }
             }
             null -> call.respondMirror(HttpStatusCode.NotFound)
         }

@@ -20,6 +20,7 @@ import com.hans.aura.data.SmartPlaylists
 import com.hans.aura.playback.AudioTap
 import com.hans.aura.playback.TrackWaveforms
 import com.hans.aura.remote.MirrorServer
+import com.hans.aura.remote.SmartPlaylistFeed
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -224,6 +225,7 @@ class AppContainer(context: Context) {
                 recent = appContext.getString(R.string.smart_ready_recent)
             )
         }
+        MirrorServer.smartPlaylists = SmartPlaylistFeed(smartPlaylists, libraryIndex)
         media = MediaRepository(
             jellyfin,
             { jellyfin.auth.session },
