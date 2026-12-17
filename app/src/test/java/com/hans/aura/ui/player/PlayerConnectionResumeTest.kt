@@ -77,7 +77,7 @@ class PlayerConnectionResumeTest {
         val connection = PlayerConnection(app) { account }
         val track = Track(id = "song", name = "Song", durationMs = 180_000L)
         val engine = ExoPlayer.Builder(app).build()
-        engine.setMediaItem(PlayerConnection.toMediaItem(track, account.serverUrl), 0L)
+        engine.setMediaItem(connection.toMediaItem(track, account.serverUrl), 0L)
         var replaced = 0
         val session = MediaSession.Builder(app, object : ForwardingPlayer(engine) {
             override fun getPlaybackState() = Player.STATE_READY

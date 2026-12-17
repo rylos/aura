@@ -255,6 +255,7 @@ private fun ArtworkBadge(label: String, modifier: Modifier) {
     }
 }
 
+@Composable
 private fun subtitleOf(item: MediaItem): String = when (item) {
     is Album -> item.albumArtist ?: item.artistNames.ifBlank { stringResource(R.string.kind_album) }
     is Artist -> stringResource(R.string.kind_artist)
